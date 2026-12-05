@@ -94,6 +94,8 @@ export function createGdiHost({ backend = createCanvasBackend(), displayCapabili
     // Windows' per-process GDI quota; creation fails with a null handle beyond it.
     const quota = 10000;
     let live = 0;
+    const windowDCCache = []; // released window DC handles, reused by acquireWindowDC (Windows' DC cache)
+    const deadDcs = [], deadDcLimit = 256; // deleted DC handles still reserved, oldest first
     let lastDIBits = null;
 
     function mint(tag, object) {
@@ -244,6 +246,16 @@ export function createGdiHost({ backend = createCanvasBackend(), displayCapabili
     function retain(handle, delta) {
         const object = objectOf(handle);
         if (object && !object.stock) object.selections = (object.selections ?? 0) + delta;
+    }
+
+    // Ends a DC: releases what it selected. The handle stays reserved and keeps reporting OBJ_DC, as on Windows.
+    function endDc(hdc) {
+        const dc = dcOf(hdc);
+        if (!dc) return false;
+        for (const kind of selectedKinds) retain(dc.state[kind], -1);
+        for (const saved of dc.saved) for (const kind of selectedKinds) retain(saved[kind], -1);
+        objects.set(hdc >>> 0, { kind: "dead-dc" });
+        return true;
     }
 
     function createDc(memory, extra) {
@@ -509,12 +521,15 @@ export function createGdiHost({ backend = createCanvasBackend(), displayCapabili
             return createDc(true);
         },
         DeleteDC(state, hdc) {
-            const dc = dcOf(hdc);
-            if (!dc) return 0;
-            for (const kind of selectedKinds) retain(dc.state[kind], -1);
-            for (const saved of dc.saved) for (const kind of selectedKinds) retain(saved[kind], -1);
-            // The handle stays reserved and keeps reporting OBJ_DC, as on Windows.
-            objects.set(hdc >>> 0, { kind: "dead-dc" });
+            if (!endDc(hdc)) return 0;
+            // Win32Web: no longer counted against the quota; its slot is freed once deadDcLimit DCs were deleted after
+            // it, as Windows eventually reuses a deleted handle's slot.
+            deadDcs.push(hdc >>> 0);
+            live--;
+            if (deadDcs.length > deadDcLimit) {
+                const oldest = deadDcs.shift();
+                if (objects.get(oldest)?.kind === "dead-dc") { objects.delete(oldest); freeIndices.push(oldest & 0xffff); }
+            }
             return 1;
         },
         SaveDC(state, hdc) {
@@ -1779,8 +1794,16 @@ export function createGdiHost({ backend = createCanvasBackend(), displayCapabili
         // readable (optional) is what a blit may read from the DC, when that is more than the visible
         // region: Windows reads a window DC's source pixels from the screen, unclipped.
         acquireWindowDC({ surface, origin = [0, 0], visible, readable, screen }) {
-            return createDc(false, { surface, origin: [...origin], visible: visible.map(rect => [...rect]),
-                readable: readable?.map(rect => [...rect]), screen: screen && [...screen] });
+            const extra = { surface, origin: [...origin], visible: visible.map(rect => [...rect]),
+                readable: readable?.map(rect => [...rect]), screen: screen && [...screen] };
+            // Win32Web: Windows' common DCs come from a small cache: ReleaseDC returns the DC to it and a later
+            // GetDC / BeginPaint hands the same handle out again. Released window DCs are reused here the same
+            // way, freshly initialised; minting a new handle for each would keep every released one reserved
+            // (a released DC still reports OBJ_DC) until the GDI quota ran out and GetDC answered NULL.
+            const cached = windowDCCache.pop();
+            if (cached === undefined) return createDc(false, extra);
+            objects.set(cached, { kind: "dc", memory: false, state: defaultDcState(), saved: [], ...extra });
+            return cached;
         },
         // Win32Web: runs body with hdc's device origin moved by [dx, dy] and its reach narrowed to bounds (in the moved
         // device coordinates), then restores both; nests. The viewport and window origins the app reads are unchanged,
@@ -1799,7 +1822,9 @@ export function createGdiHost({ backend = createCanvasBackend(), displayCapabili
             const dc = dcOf(hdc);
             if (!dc || dc.memory) return 0;
             const surface = dc.surface;
-            const result = gdi.DeleteDC({}, hdc);
+            // Back to the DC cache (acquireWindowDC), still reserved and counted, as Windows' cache DCs are.
+            const result = endDc(hdc) ? 1 : 0;
+            if (result) windowDCCache.push(hdc >>> 0);
             // Paint completion for the presenter (decision 0128): EndPaint and ReleaseDC end here.
             windowDCReleased?.(surface);
             return result;

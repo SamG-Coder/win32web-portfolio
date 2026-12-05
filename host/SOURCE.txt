@@ -3,5 +3,5 @@ The Win32Web host (win32-host/, native/, wwwroot/*.mjs) copied from SamG-Coder/r
   #7  GDI+ Beziers and cardinal splines            #11 message waits give the page a turn
   #8  GDI+ line gradient preset blends              #12 GetNearestColor on a monochrome DC
   #9  OpenGL 3.3 float colour buffers               #13 GDI+ arcs ending at 360 degrees
-  #10 GLFW windows pass WM_PAINT to DefWindowProcW
+  #10 GLFW windows pass WM_PAINT to DefWindowProcW  #14 window DC cache; deleted DCs leave the GDI quota
 Refresh with tools/sync-host.ps1 from a Win32Web runtime checkout.
