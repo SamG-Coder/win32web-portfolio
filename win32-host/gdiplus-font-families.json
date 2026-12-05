@@ -1,0 +1,383 @@
+{
+  "source": "tools/GdiPlusFontFamilies (decision 0149)",
+  "windows": "10.0.26300.0",
+  "families": {
+    "Arial": {
+      "name": "Arial",
+      "styles": {
+        "0": {
+          "emHeight": 2048,
+          "cellAscent": 1854,
+          "cellDescent": 434,
+          "lineSpacing": 2355
+        },
+        "1": {
+          "emHeight": 2048,
+          "cellAscent": 1854,
+          "cellDescent": 434,
+          "lineSpacing": 2355
+        },
+        "2": {
+          "emHeight": 2048,
+          "cellAscent": 1854,
+          "cellDescent": 434,
+          "lineSpacing": 2355
+        },
+        "3": {
+          "emHeight": 2048,
+          "cellAscent": 1854,
+          "cellDescent": 434,
+          "lineSpacing": 2355
+        }
+      }
+    },
+    "Courier New": {
+      "name": "Courier New",
+      "styles": {
+        "0": {
+          "emHeight": 2048,
+          "cellAscent": 1705,
+          "cellDescent": 615,
+          "lineSpacing": 2320
+        },
+        "1": {
+          "emHeight": 2048,
+          "cellAscent": 1705,
+          "cellDescent": 615,
+          "lineSpacing": 2320
+        },
+        "2": {
+          "emHeight": 2048,
+          "cellAscent": 1705,
+          "cellDescent": 615,
+          "lineSpacing": 2320
+        },
+        "3": {
+          "emHeight": 2048,
+          "cellAscent": 1705,
+          "cellDescent": 615,
+          "lineSpacing": 2320
+        }
+      }
+    },
+    "Microsoft Sans Serif": {
+      "name": "Microsoft Sans Serif",
+      "styles": {
+        "0": {
+          "emHeight": 2048,
+          "cellAscent": 1888,
+          "cellDescent": 430,
+          "lineSpacing": 2318
+        },
+        "1": {
+          "emHeight": 2048,
+          "cellAscent": 1888,
+          "cellDescent": 430,
+          "lineSpacing": 2318
+        },
+        "2": {
+          "emHeight": 2048,
+          "cellAscent": 1888,
+          "cellDescent": 430,
+          "lineSpacing": 2318
+        },
+        "3": {
+          "emHeight": 2048,
+          "cellAscent": 1888,
+          "cellDescent": 430,
+          "lineSpacing": 2318
+        }
+      }
+    },
+    "Segoe UI": {
+      "name": "Segoe UI",
+      "styles": {
+        "0": {
+          "emHeight": 2048,
+          "cellAscent": 2210,
+          "cellDescent": 514,
+          "lineSpacing": 2724
+        },
+        "1": {
+          "emHeight": 2048,
+          "cellAscent": 2210,
+          "cellDescent": 514,
+          "lineSpacing": 2724
+        },
+        "2": {
+          "emHeight": 2048,
+          "cellAscent": 2210,
+          "cellDescent": 514,
+          "lineSpacing": 2724
+        },
+        "3": {
+          "emHeight": 2048,
+          "cellAscent": 2210,
+          "cellDescent": 514,
+          "lineSpacing": 2724
+        }
+      }
+    },
+    "Segoe UI Light": {
+      "name": "Segoe UI Light",
+      "styles": {
+        "0": {
+          "emHeight": 2048,
+          "cellAscent": 2210,
+          "cellDescent": 514,
+          "lineSpacing": 2724
+        },
+        "1": {
+          "emHeight": 2048,
+          "cellAscent": 2210,
+          "cellDescent": 514,
+          "lineSpacing": 2724
+        },
+        "2": {
+          "emHeight": 2048,
+          "cellAscent": 2210,
+          "cellDescent": 514,
+          "lineSpacing": 2724
+        },
+        "3": {
+          "emHeight": 2048,
+          "cellAscent": 2210,
+          "cellDescent": 514,
+          "lineSpacing": 2724
+        }
+      }
+    },
+    "Tahoma": {
+      "name": "Tahoma",
+      "styles": {
+        "0": {
+          "emHeight": 2048,
+          "cellAscent": 2049,
+          "cellDescent": 423,
+          "lineSpacing": 2472
+        },
+        "1": {
+          "emHeight": 2048,
+          "cellAscent": 2049,
+          "cellDescent": 423,
+          "lineSpacing": 2472
+        },
+        "2": {
+          "emHeight": 2048,
+          "cellAscent": 2049,
+          "cellDescent": 423,
+          "lineSpacing": 2472
+        },
+        "3": {
+          "emHeight": 2048,
+          "cellAscent": 2049,
+          "cellDescent": 423,
+          "lineSpacing": 2472
+        }
+      }
+    },
+    "Times New Roman": {
+      "name": "Times New Roman",
+      "styles": {
+        "0": {
+          "emHeight": 2048,
+          "cellAscent": 1825,
+          "cellDescent": 443,
+          "lineSpacing": 2355
+        },
+        "1": {
+          "emHeight": 2048,
+          "cellAscent": 1825,
+          "cellDescent": 443,
+          "lineSpacing": 2355
+        },
+        "2": {
+          "emHeight": 2048,
+          "cellAscent": 1825,
+          "cellDescent": 443,
+          "lineSpacing": 2355
+        },
+        "3": {
+          "emHeight": 2048,
+          "cellAscent": 1825,
+          "cellDescent": 443,
+          "lineSpacing": 2355
+        }
+      }
+    },
+    "Webdings": {
+      "name": "Webdings",
+      "styles": {
+        "0": {
+          "emHeight": 2048,
+          "cellAscent": 1638,
+          "cellDescent": 410,
+          "lineSpacing": 2048
+        },
+        "1": {
+          "emHeight": 2048,
+          "cellAscent": 1638,
+          "cellDescent": 410,
+          "lineSpacing": 2048
+        },
+        "2": {
+          "emHeight": 2048,
+          "cellAscent": 1638,
+          "cellDescent": 410,
+          "lineSpacing": 2048
+        },
+        "3": {
+          "emHeight": 2048,
+          "cellAscent": 1638,
+          "cellDescent": 410,
+          "lineSpacing": 2048
+        }
+      }
+    },
+    "Calibri": {
+      "name": "Calibri",
+      "styles": {
+        "0": {
+          "emHeight": 2048,
+          "cellAscent": 1950,
+          "cellDescent": 550,
+          "lineSpacing": 2500
+        },
+        "1": {
+          "emHeight": 2048,
+          "cellAscent": 1950,
+          "cellDescent": 550,
+          "lineSpacing": 2500
+        },
+        "2": {
+          "emHeight": 2048,
+          "cellAscent": 1950,
+          "cellDescent": 550,
+          "lineSpacing": 2500
+        },
+        "3": {
+          "emHeight": 2048,
+          "cellAscent": 1950,
+          "cellDescent": 550,
+          "lineSpacing": 2500
+        }
+      }
+    },
+    "Consolas": {
+      "name": "Consolas",
+      "styles": {
+        "0": {
+          "emHeight": 2048,
+          "cellAscent": 1884,
+          "cellDescent": 514,
+          "lineSpacing": 2398
+        },
+        "1": {
+          "emHeight": 2048,
+          "cellAscent": 1884,
+          "cellDescent": 514,
+          "lineSpacing": 2398
+        },
+        "2": {
+          "emHeight": 2048,
+          "cellAscent": 1884,
+          "cellDescent": 514,
+          "lineSpacing": 2398
+        },
+        "3": {
+          "emHeight": 2048,
+          "cellAscent": 1884,
+          "cellDescent": 514,
+          "lineSpacing": 2398
+        }
+      }
+    },
+    "Marlett": {
+      "name": "Marlett",
+      "styles": {
+        "0": {
+          "emHeight": 2048,
+          "cellAscent": 2048,
+          "cellDescent": 0,
+          "lineSpacing": 2048
+        },
+        "1": {
+          "emHeight": 2048,
+          "cellAscent": 2048,
+          "cellDescent": 0,
+          "lineSpacing": 2048
+        },
+        "2": {
+          "emHeight": 2048,
+          "cellAscent": 2048,
+          "cellDescent": 0,
+          "lineSpacing": 2048
+        },
+        "3": {
+          "emHeight": 2048,
+          "cellAscent": 2048,
+          "cellDescent": 0,
+          "lineSpacing": 2048
+        }
+      }
+    },
+    "Segoe MDL2 Assets": {
+      "name": "Segoe MDL2 Assets",
+      "styles": {
+        "0": {
+          "emHeight": 2048,
+          "cellAscent": 2048,
+          "cellDescent": 0,
+          "lineSpacing": 2048
+        },
+        "1": {
+          "emHeight": 2048,
+          "cellAscent": 2048,
+          "cellDescent": 0,
+          "lineSpacing": 2048
+        },
+        "2": {
+          "emHeight": 2048,
+          "cellAscent": 2048,
+          "cellDescent": 0,
+          "lineSpacing": 2048
+        },
+        "3": {
+          "emHeight": 2048,
+          "cellAscent": 2048,
+          "cellDescent": 0,
+          "lineSpacing": 2048
+        }
+      }
+    },
+    "Segoe UI Symbol": {
+      "name": "Segoe UI Symbol",
+      "styles": {
+        "0": {
+          "emHeight": 2048,
+          "cellAscent": 2210,
+          "cellDescent": 514,
+          "lineSpacing": 2724
+        },
+        "1": {
+          "emHeight": 2048,
+          "cellAscent": 2210,
+          "cellDescent": 514,
+          "lineSpacing": 2724
+        },
+        "2": {
+          "emHeight": 2048,
+          "cellAscent": 2210,
+          "cellDescent": 514,
+          "lineSpacing": 2724
+        },
+        "3": {
+          "emHeight": 2048,
+          "cellAscent": 2210,
+          "cellDescent": 514,
+          "lineSpacing": 2724
+        }
+      }
+    }
+  }
+}
