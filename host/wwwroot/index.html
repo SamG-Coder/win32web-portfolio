@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C# Graphics Portfolio · Win32Web</title>
+<style>
+/* Win32Web host shell (host-shell.mjs): a borderless stage filling the browser window, the virtual screen
+   (#desktop) scaled to fit inside it, the taskbar inside the screen, the log as a drop-down console. */
+html, body { margin:0; padding:0; border:0; width:100%; height:100%; overflow:hidden; background:#0b0f17; }
+body { font:14px "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif; color:#1a1a1a; }
+#stage { position:fixed; inset:0; overflow:hidden; background:#0b0f17; }
+#desktop { position:absolute; left:50%; top:50%; transform-origin:50% 50%; overflow:hidden; outline:none; border:0;
+  background:#0f4c9c; box-shadow:0 0 0 1px rgba(255,255,255,0.04); }
+#desktop.shell-smooth canvas { image-rendering:auto !important; }
+#stage.shell-fit-none #desktop { left:0; top:0; transform:none !important; transform-origin:0 0; box-shadow:none; }
+/* Wallpapers: an abstract blue bloom for Windows 11 visual styles, the plain classic blue otherwise. */
+#desktop[data-shell-style="windows11"] { background:
+  radial-gradient(60% 75% at 50% 62%, rgba(140,205,255,0.95) 0%, rgba(64,150,240,0.75) 22%, rgba(24,92,205,0.25) 48%, transparent 70%),
+  radial-gradient(40% 55% at 34% 70%, rgba(110,180,255,0.65), transparent 70%),
+  radial-gradient(40% 55% at 66% 70%, rgba(90,160,255,0.6), transparent 70%),
+  linear-gradient(180deg, #0a2f6e 0%, #0c3f8f 45%, #0a3277 100%); }
+#desktop[data-shell-style="classic"] { background:#3a6ea5; }
+.shell-starting { position:absolute; left:50%; top:46%; transform:translate(-50%,-50%); display:flex; flex-direction:column; align-items:center; gap:18px;
+  color:rgba(255,255,255,0.92); font-size:14px; text-shadow:0 1px 2px rgba(0,0,0,0.3); pointer-events:none; transition:opacity 300ms; }
+.shell-spinner { width:36px; height:36px; border-radius:50%; border:3px solid rgba(255,255,255,0.25); border-top-color:#fff; animation:shell-spin 0.9s linear infinite; }
+@keyframes shell-spin { to { transform:rotate(360deg); } }
+
+/* The console: hidden above the top edge (still in the page, so its text stays in the page text). */
+#out.shell-console { position:fixed; left:0; right:0; top:0; z-index:2147483600; height:45vh; margin:0; padding:12px 16px 28px; box-sizing:border-box;
+  overflow:auto; white-space:pre-wrap; word-break:break-word; font:12px/1.45 "Cascadia Mono","Cascadia Code",Consolas,monospace; color:#d7dde8;
+  background:rgba(12,14,20,0.92); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border-bottom:1px solid rgba(120,170,255,0.35);
+  box-shadow:0 10px 40px rgba(0,0,0,0.45); transform:translateY(calc(-100% - 48px)); transition:transform 180ms cubic-bezier(.1,.9,.2,1); outline:none; }
+#out.shell-console.shell-console-open { transform:none; }
+#out.shell-console::before { content:"Console \2014  press ` or Esc to close"; position:sticky; top:-12px; display:block; margin:-12px -16px 8px; padding:6px 16px;
+  z-index:1; font:600 11px "Segoe UI",system-ui,sans-serif; letter-spacing:0.04em; color:#9fb4d8; background:#0d1017;
+  border-bottom:1px solid rgba(255,255,255,0.06); }
+
+/* The start-up chooser. */
+.shell-chooser { position:fixed; inset:0; z-index:2147483500; display:grid; place-items:center; padding:16px; box-sizing:border-box; overflow:auto;
+  background:radial-gradient(70% 80% at 50% 65%, rgba(90,170,255,0.55), transparent 70%), linear-gradient(180deg,#0a2f6e,#0c3f8f 50%,#0a3277);
+  transition:opacity 200ms ease; }
+.shell-chooser.shell-leaving { opacity:0; }
+.shell-card { width:min(480px,100%); background:rgba(249,249,249,0.94); backdrop-filter:blur(40px) saturate(1.4); -webkit-backdrop-filter:blur(40px) saturate(1.4);
+  border:1px solid rgba(255,255,255,0.6); border-radius:8px; box-shadow:0 24px 64px rgba(0,0,0,0.35); overflow:hidden; color:#1a1a1a; }
+.shell-card header { display:flex; align-items:center; gap:14px; padding:24px 24px 8px; }
+.shell-card h1 { margin:0; font-size:20px; font-weight:600; }
+.shell-card header p { margin:2px 0 0; color:#5d5d5d; font-size:13px; }
+.shell-mark { width:36px; height:36px; flex:none; }
+.shell-mark svg { width:100%; height:100%; }
+.shell-card section { display:flex; flex-direction:column; gap:14px; padding:16px 24px 8px; }
+.shell-row { display:grid; grid-template-columns:110px 1fr; align-items:center; gap:12px; margin:0; padding:0; border:0; font-size:13px; }
+.shell-row > span:first-child, .shell-row legend { color:#3d3d3d; }
+fieldset.shell-row { display:block; }
+fieldset.shell-row legend { float:left; width:110px; padding:0; margin:12px 12px 0 0; }
+.shell-card select, .shell-card input[type=number] { font:inherit; font-size:13px; height:32px; padding:0 10px; border-radius:4px; border:1px solid rgba(0,0,0,0.12);
+  border-bottom-color:rgba(0,0,0,0.35); background:#fff; color:inherit; min-width:0; box-sizing:border-box; }
+.shell-card select:focus, .shell-card input:focus { outline:none; border-bottom:2px solid #005fb8; }
+.shell-pair { display:flex; align-items:center; gap:8px; }
+.shell-pair input { width:100%; }
+.shell-styles { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.shell-style { position:relative; display:flex; align-items:center; gap:10px; padding:10px; border:1px solid rgba(0,0,0,0.1); border-radius:6px; background:#fff; cursor:pointer; }
+.shell-style input { position:absolute; opacity:0; }
+.shell-style:has(input:checked) { border-color:#005fb8; box-shadow:0 0 0 1px #005fb8 inset; }
+.shell-style:has(input:focus-visible) { outline:2px solid #1a1a1a; outline-offset:1px; }
+.shell-style b { display:block; font-weight:600; font-size:13px; }
+.shell-style small { display:block; color:#5d5d5d; font-size:11px; }
+.shell-swatch { flex:none; width:40px; height:30px; border-radius:4px; border:1px solid rgba(0,0,0,0.15); }
+.shell-swatch-11 { background:linear-gradient(#fff 0 8px, #f3f3f3 8px); box-shadow:inset 0 -6px 0 #e5effa; border-radius:6px; }
+.shell-swatch-classic { background:linear-gradient(90deg,#0a246a,#a6caf0) 0 0/100% 8px no-repeat, #d4d0c8; border-radius:0; border-color:#808080; }
+.shell-check { display:flex; align-items:center; gap:10px; font-size:13px; }
+.shell-check input { width:18px; height:18px; accent-color:#005fb8; margin:0; }
+.shell-note { margin:0; min-height:34px; font-size:12px; color:#5d5d5d; }
+.shell-note.shell-error { color:#c42b1c; }
+.shell-card footer { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:16px 24px; background:#f3f3f3; border-top:1px solid rgba(0,0,0,0.06); }
+.shell-hint { font-size:12px; color:#5d5d5d; }
+.shell-hint kbd { font:11px Consolas,monospace; padding:1px 5px; border:1px solid rgba(0,0,0,0.2); border-bottom-width:2px; border-radius:3px; background:#fff; }
+.shell-launch { font:600 13px "Segoe UI",system-ui,sans-serif; min-width:120px; height:32px; padding:0 20px; border-radius:4px; border:1px solid #0067c0;
+  border-bottom-color:#003e73; background:#005fb8; color:#fff; cursor:pointer; }
+.shell-launch:hover { background:#1a6fc0; }
+.shell-launch:active { background:#2a7bc6; color:rgba(255,255,255,0.8); }
+.shell-launch:disabled { background:#bfbfbf; border-color:#bfbfbf; cursor:default; }
+@media (max-width:440px) { .shell-row, fieldset.shell-row legend { grid-template-columns:1fr; float:none; width:auto; margin:0 0 6px; } .shell-styles { grid-template-columns:1fr; } }
+</style>
+<script type='module' src="./main.js"></script></head>
+<body><div id="stage"><div id="desktop"></div></div><pre id="out"></pre></body></html>

@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<!-- The desktop icons, rendered: each is a small WebGL2 scene of the app's subject, framed as a Windows 11
+     style rounded tile. tools/render-icons.mjs loads this page and calls renderIcon(name, size). -->
+<html><head><meta charset="utf-8"></head><body style="margin:0;background:transparent">
+<script>
+const common = `#version 300 es
+precision highp float;
+uniform vec2 uRes;
+out vec4 fragColor;
+const float PI = 3.14159265;
+float hash12(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+float noise(vec2 p) { vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash12(i), hash12(i + vec2(1, 0)), u.x), mix(hash12(i + vec2(0, 1)), hash12(i + vec2(1, 1)), u.x), u.y); }
+float fbm(vec2 p) { float a = 0.5, s = 0.0; mat2 r = mat2(0.8, -0.6, 0.6, 0.8); for (int i = 0; i < 6; i++) { s += a * noise(p); p = r * p * 2.03 + 17.1; a *= 0.5; } return s; }
+vec3 aces(vec3 c) { c *= 0.9; vec3 x = c * (2.51 * c + 0.03) / (c * (2.43 * c + 0.59) + 0.14); return pow(clamp(x, 0.0, 1.0), vec3(0.85)); }
+`;
+
+// ClearWater: a low-sun ocean, raymarched heightfield of sharp directional waves.
+const ocean = common + `
+float waves(vec2 p) {
+  float h = 0.0, a = 0.55, f = 0.16; vec2 d = normalize(vec2(1.0, 0.35));
+  mat2 r = mat2(0.82, -0.57, 0.57, 0.82);
+  for (int i = 0; i < 7; i++) {
+    float ph = dot(p, d) * f + float(i) * 1.7;
+    float w = 1.0 - abs(sin(ph + noise(p * f * 0.6) * 1.5));
+    h += a * pow(w, 2.6);
+    d = r * d; a *= 0.52; f *= 1.95;
+  }
+  return h - 0.6;
+}
+vec3 sky(vec3 rd, vec3 sun) {
+  float s = max(dot(rd, sun), 0.0);
+  vec3 c = mix(vec3(0.62, 0.78, 0.92), vec3(0.06, 0.24, 0.62), pow(max(rd.y, 0.0), 0.45));
+  c += vec3(1.0, 0.7, 0.4) * pow(s, 10.0) * 0.5 + vec3(1.0, 0.85, 0.6) * pow(s, 80.0) * 2.0;
+  c += vec3(1.0, 0.95, 0.85) * smoothstep(0.9985, 0.9992, s) * 8.0;
+  return c;
+}
+void main() {
+  vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
+  vec3 ro = vec3(0.0, 1.35, 0.0), rd = normalize(vec3(uv.x, uv.y - 0.22, 1.2));
+  vec3 sun = normalize(vec3(0.3, 0.12, 1.0));
+  vec3 col = sky(rd, sun);
+  if (rd.y < 0.0) {
+    float t = 0.0, h;
+    for (int i = 0; i < 160; i++) { vec3 p = ro + rd * t; h = p.y - waves(p.xz); if (h < 0.002 * t) break; t += max(h * 0.6, 0.01); if (t > 80.0) break; }
+    vec3 p = ro + rd * t;
+    vec2 e = vec2(0.02 * (1.0 + t * 0.1), 0.0);
+    vec3 n = normalize(vec3(waves(p.xz - e.xy) - waves(p.xz + e.xy), 2.0 * e.x, waves(p.xz - e.yx) - waves(p.xz + e.yx)));
+    float fres = 0.02 + 0.98 * pow(1.0 - max(dot(n, -rd), 0.0), 5.0);
+    vec3 refl = sky(reflect(rd, n), sun);
+    float crest = clamp(p.y * 1.4 + 0.5, 0.0, 1.0);
+    vec3 water = vec3(0.0, 0.05, 0.13) + vec3(0.0, 0.38, 0.42) * crest * (0.4 + 0.6 * pow(max(dot(rd, sun), 0.0), 2.0));
+    col = mix(water, refl, fres);
+    col += vec3(1.0, 0.85, 0.6) * pow(max(dot(reflect(rd, n), sun), 0.0), 300.0) * 6.0;
+    float foam = smoothstep(0.45, 0.75, p.y + 0.15 * noise(p.xz * 3.0));
+    col = mix(col, vec3(0.95, 0.93, 0.9), foam * 0.85);
+    col = mix(col, sky(normalize(vec3(rd.x, 0.0, rd.z)), sun), 1.0 - exp(-t * 0.012));
+  }
+  fragColor = vec4(aces(col * 1.3), 1.0);
+}`;
+
+// SmartImposter: rows of conifers receding into golden haze, one lit broadleaf tree in front.
+const forest = common + `
+float conifer(vec2 p, float h, float seed) {
+  // distance-like mask for a spruce silhouette at origin of height h
+  float y = p.y / h;
+  if (y < 0.0 || y > 1.0) return 0.0;
+  float tiers = 6.0, f = fract(y * tiers), width = (1.0 - y) * 0.34 * h * (0.65 + 0.35 * (1.0 - f));
+  width *= 0.9 + 0.25 * noise(vec2(p.y * 18.0, seed));
+  return smoothstep(width, width - 0.004, abs(p.x));
+}
+float trunk(vec2 p, float h) { return step(abs(p.x), 0.012 * h * 3.0) * step(0.0, p.y) * step(p.y, h * 0.2); }
+void main() {
+  vec2 uv = gl_FragCoord.xy / uRes;
+  vec3 sunCol = vec3(1.0, 0.78, 0.45);
+  vec3 col = mix(vec3(1.0, 0.78, 0.5), vec3(0.25, 0.48, 0.82), pow(uv.y, 0.8));
+  vec2 sp = vec2(0.72, 0.62);
+  col += sunCol * 0.9 * exp(-length(uv - sp) * 7.0) + vec3(1.0) * smoothstep(0.045, 0.035, length(uv - sp));
+  // five layers of trees, far to near
+  for (int l = 0; l < 5; l++) {
+    float fl = float(l), depth = 1.0 - fl / 4.0;
+    float base = 0.42 - fl * 0.07 + 0.03 * sin(uv.x * 6.0 + fl * 2.0);
+    float scale = 0.16 + fl * 0.075;
+    float cell = 0.07 + fl * 0.035;
+    float id = floor(uv.x / cell);
+    float mask = 0.0;
+    for (int k = -1; k <= 1; k++) {
+      float cid = id + float(k);
+      float cx = (cid + 0.3 + 0.4 * hash12(vec2(cid, fl))) * cell;
+      float h = scale * (0.7 + 0.6 * hash12(vec2(cid * 1.7, fl + 3.0)));
+      mask = max(mask, conifer(uv - vec2(cx, base), h, cid));
+    }
+    mask = max(mask, step(uv.y, base));
+    vec3 tree = mix(vec3(0.05, 0.22, 0.12), vec3(0.08, 0.32, 0.16), uv.y * 2.0);
+    tree += sunCol * 0.08 * (1.0 - fl / 4.0);
+    vec3 haze = mix(vec3(1.0, 0.86, 0.62), vec3(0.55, 0.7, 0.85), 0.3);
+    tree = mix(tree, haze * 0.85, depth * depth * 0.62);
+    col = mix(col, tree, mask);
+  }
+  // god rays
+  vec2 d = uv - sp;
+  col += sunCol * 0.18 * pow(max(0.0, 1.0 - length(d) * 1.2), 2.0) * (0.6 + 0.4 * noise(vec2(atan(d.y, d.x) * 14.0, 0.0)));
+  // foreground broadleaf canopy, lit from the sun side
+  vec2 c = vec2(0.3, 0.38);
+  float canopy = 0.0; vec2 cn = vec2(0.0);
+  for (int i = 0; i < 9; i++) {
+    float fi = float(i);
+    vec2 o = c + vec2(cos(fi * 2.4) * 0.11, sin(fi * 2.4) * 0.07 + 0.02) * (0.6 + 0.4 * hash12(vec2(fi, 4.0)));
+    float r = 0.11 + 0.03 * hash12(vec2(fi, 9.0));
+    float dd = length(uv - o) - r - 0.012 * (fbm((uv - o) * 30.0) - 0.5);
+    float m = smoothstep(0.004, -0.004, dd);
+    if (m > canopy) { canopy = m; cn = (uv - o) / r; }
+  }
+  float lit = clamp(dot(normalize(vec3(cn, sqrt(max(0.0, 1.0 - dot(cn, cn))))), normalize(vec3(0.6, 0.5, 0.6))), 0.0, 1.0);
+  vec3 leaf = mix(vec3(0.05, 0.22, 0.07), vec3(0.45, 0.72, 0.22), lit) * (0.75 + 0.5 * fbm(uv * 60.0));
+  leaf += sunCol * pow(lit, 6.0) * 0.35;
+  float tr = smoothstep(0.016, 0.012, abs(uv.x - 0.3 - 0.01 * sin(uv.y * 20.0))) * step(uv.y, 0.34) * step(0.0, uv.y);
+  col = mix(col, vec3(0.16, 0.1, 0.06) * (0.7 + 0.5 * noise(uv * 80.0)), tr);
+  col = mix(col, leaf, canopy);
+  // ground
+  float g = smoothstep(0.1, 0.09, uv.y + 0.02 * sin(uv.x * 9.0));
+  col = mix(col, vec3(0.08, 0.2, 0.07) * (0.8 + 0.4 * fbm(uv * 40.0)), g);
+  fragColor = vec4(aces(col * 1.05), 1.0);
+}`;
+
+// LawnGrass: macro grass, backlit by a low sun, blurred background.
+const grass = common + `
+void main() {
+  vec2 uv = gl_FragCoord.xy / uRes;
+  vec2 sp = vec2(0.66, 0.7);
+  vec3 sunCol = vec3(1.0, 0.85, 0.55);
+  vec3 col = mix(vec3(0.25, 0.42, 0.12), vec3(0.35, 0.58, 0.9), smoothstep(0.35, 0.95, uv.y));
+  col += sunCol * 1.2 * exp(-length(uv - sp) * 5.0);
+  // bokeh
+  for (int i = 0; i < 14; i++) {
+    float fi = float(i);
+    vec2 b = vec2(hash12(vec2(fi, 1.0)), 0.35 + 0.6 * hash12(vec2(fi, 2.0)));
+    col += sunCol * 0.18 * smoothstep(0.05, 0.04, length(uv - b)) * (0.4 + 0.6 * hash12(vec2(fi, 3.0)));
+  }
+  // blades, back to front
+  for (int layer = 0; layer < 4; layer++) {
+    float fl = float(layer);
+    float count = 26.0 - fl * 4.0;
+    float x = uv.x * count;
+    for (int k = -1; k <= 1; k++) {
+      float id = floor(x) + float(k);
+      float seed = hash12(vec2(id, fl * 7.0));
+      float height = 0.45 + 0.5 * seed - fl * 0.06;
+      float bend = (hash12(vec2(id, fl + 11.0)) - 0.3) * 0.25;
+      float y = uv.y / height;
+      if (y > 1.0 || y < 0.0) continue;
+      float cx = (id + 0.5 + 0.3 * (seed - 0.5)) / count + bend * y * y;
+      float w = (1.0 - pow(y, 1.6)) * (0.42 + 0.2 * fl) / count;
+      float dx = uv.x - cx;
+      float m = smoothstep(w, w * 0.6, abs(dx));
+      if (m <= 0.0) continue;
+      float rim = smoothstep(0.0, w, abs(dx));
+      vec3 blade = mix(vec3(0.07, 0.25, 0.05), vec3(0.42, 0.72, 0.16), y);
+      float back = exp(-length(vec2(cx, height) - sp) * 3.0);
+      blade += sunCol * vec3(0.7, 1.0, 0.35) * (0.25 + 0.9 * back) * pow(y, 1.5) * (0.4 + 0.6 * rim);
+      blade *= 0.75 + 0.15 * fl;
+      blade = mix(blade, col, 0.35 - fl * 0.1);
+      col = mix(col, blade, m);
+    }
+  }
+  fragColor = vec4(aces(col * 1.2), 1.0);
+}`;
+
+// PATC: a raymarched landscape, quantised to a grid of coloured characters on the 2D canvas.
+const landscape = common + `
+float terrain(vec2 p) { return 2.2 * fbm(p * 0.18) * fbm(p * 0.09 + 3.0) * 2.0 - 0.6; }
+void main() {
+  vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
+  vec3 ro = vec3(0.0, 1.6, -2.0), rd = normalize(vec3(uv.x, uv.y - 0.08, 1.1));
+  vec3 sun = normalize(vec3(0.4, 0.35, 0.8));
+  vec3 col = mix(vec3(0.75, 0.42, 0.25), vec3(0.02, 0.03, 0.10), pow(max(rd.y + 0.02, 0.0), 0.35));
+  col += vec3(1.0, 0.8, 0.5) * pow(max(dot(rd, sun), 0.0), 40.0) * 1.5;
+  float t = 0.1;
+  for (int i = 0; i < 140; i++) { vec3 p = ro + rd * t; float h = p.y - terrain(p.xz); if (h < 0.002 * t) break; t += h * 0.45; if (t > 40.0) break; }
+  if (t < 40.0) {
+    vec3 p = ro + rd * t; vec2 e = vec2(0.02, 0.0);
+    vec3 n = normalize(vec3(terrain(p.xz - e.xy) - terrain(p.xz + e.xy), 2.0 * e.x, terrain(p.xz - e.yx) - terrain(p.xz + e.yx)));
+    vec3 alb = mix(vec3(0.18, 0.42, 0.16), vec3(0.5, 0.42, 0.32), smoothstep(0.6, 1.3, p.y));
+    alb = mix(alb, vec3(0.95), smoothstep(1.5, 1.8, p.y + n.y * 0.3));
+    float water = step(p.y, -0.35);
+    alb = mix(alb, vec3(0.1, 0.35, 0.55), water);
+    float dif = max(dot(n, sun), 0.0);
+    col = alb * (dif * vec3(1.2, 1.0, 0.8) + vec3(0.25, 0.3, 0.45));
+    col = mix(col, vec3(0.6, 0.38, 0.28), 1.0 - exp(-t * 0.06));
+  }
+  fragColor = vec4(aces(col), 1.0);
+}`;
+
+// About: a glass C# tile with a soft aurora behind it.
+const about = common + `
+void main() {
+  vec2 uv = gl_FragCoord.xy / uRes;
+  vec3 col = mix(vec3(0.18, 0.08, 0.42), vec3(0.42, 0.2, 0.85), uv.y);
+  for (int i = 0; i < 3; i++) {
+    float fi = float(i);
+    float y = 0.35 + 0.18 * fi + 0.08 * sin(uv.x * 5.0 + fi * 2.0) + 0.05 * fbm(uv * 3.0 + fi);
+    col += mix(vec3(0.3, 0.9, 1.0), vec3(1.0, 0.4, 0.9), fi / 2.0) * 0.45 * exp(-abs(uv.y - y) * 18.0) * (0.5 + 0.5 * uv.x);
+  }
+  fragColor = vec4(aces(col), 1.0);
+}`;
+
+const scenes = { clearwater: ocean, smartimposter: forest, lawngrass: grass, patc: landscape, about };
+
+function renderScene(source, size) {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  const gl = canvas.getContext('webgl2', { preserveDrawingBuffer: true });
+  const compile = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s)); return s; };
+  const p = gl.createProgram();
+  gl.attachShader(p, compile(gl.VERTEX_SHADER, `#version 300 es
+void main() { vec2 q = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(q * 2.0 - 1.0, 0.0, 1.0); }`));
+  gl.attachShader(p, compile(gl.FRAGMENT_SHADER, source));
+  gl.linkProgram(p);
+  gl.useProgram(p);
+  gl.uniform2f(gl.getUniformLocation(p, 'uRes'), size, size);
+  gl.viewport(0, 0, size, size);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  return canvas;
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+
+// The art for one icon at 1024 px: the scene, plus the PATC characters or the About glyph.
+function art(name) {
+  const S = 1024;
+  const scene = renderScene(scenes[name], name === 'patc' ? 256 : S);
+  const c = document.createElement('canvas'); c.width = c.height = S;
+  const ctx = c.getContext('2d');
+  if (name === 'patc') {
+    // Quantise the rendered landscape to characters, coloured by the pixel, on a dark background.
+    const cells = 15, cell = S / cells;
+    const small = document.createElement('canvas'); small.width = small.height = cells;
+    small.getContext('2d').drawImage(scene, 0, 0, cells, cells);
+    const px = small.getContext('2d').getImageData(0, 0, cells, cells).data;
+    ctx.fillStyle = '#0a0d16'; ctx.fillRect(0, 0, S, S);
+    const ramp = ' .:-=+*#%@';
+    ctx.font = `700 ${cell * 1.05}px Consolas, "Cascadia Mono", monospace`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.shadowBlur = cell * 0.35;
+    for (let y = 0; y < cells; y++) for (let x = 0; x < cells; x++) {
+      const i = 4 * (y * cells + x), r = px[i], g = px[i + 1], b = px[i + 2];
+      const lum = (0.3 * r + 0.59 * g + 0.11 * b) / 255;
+      const ch = ramp[Math.min(ramp.length - 1, Math.floor(Math.pow(lum, 0.8) * ramp.length * 1.3))];
+      const boost = 1.6;
+      const color = `rgb(${Math.min(255, r * boost)},${Math.min(255, g * boost)},${Math.min(255, b * boost)})`;
+      ctx.fillStyle = color; ctx.shadowColor = color;
+      ctx.fillText(ch, (x + 0.5) * cell, (y + 0.55) * cell);
+    }
+  } else ctx.drawImage(scene, 0, 0);
+  if (name === 'about') {
+    ctx.save();
+    ctx.shadowColor = 'rgba(20,0,60,0.55)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 18;
+    const glass = ctx.createLinearGradient(0, 260, 0, 780);
+    glass.addColorStop(0, 'rgba(255,255,255,0.34)'); glass.addColorStop(1, 'rgba(255,255,255,0.10)');
+    roundRect(ctx, 232, 232, 560, 560, 120); ctx.fillStyle = glass; ctx.fill();
+    ctx.restore();
+    roundRect(ctx, 234, 234, 556, 556, 118); ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 5; ctx.stroke();
+    ctx.font = '700 300px "Segoe UI", "Cascadia Code", sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.shadowColor = 'rgba(120,220,255,0.8)'; ctx.shadowBlur = 30;
+    ctx.fillStyle = '#ffffff'; ctx.fillText('C#', 512, 530);
+  }
+  return c;
+}
+
+// The tile: the art clipped to a rounded square with a soft shadow, a fine light rim and a faint top sheen.
+window.renderIcon = (name, size) => {
+  const S = 1024, inset = 64, r = 210;
+  const c = document.createElement('canvas'); c.width = c.height = S;
+  const ctx = c.getContext('2d');
+  ctx.save();
+  roundRect(ctx, inset, inset, S - 2 * inset, S - 2 * inset, r);
+  ctx.shadowColor = 'rgba(0,0,0,0.42)'; ctx.shadowBlur = 44; ctx.shadowOffsetY = 18;
+  ctx.fillStyle = '#000'; ctx.fill();
+  ctx.restore();
+  ctx.save();
+  roundRect(ctx, inset, inset, S - 2 * inset, S - 2 * inset, r); ctx.clip();
+  ctx.drawImage(art(name), inset, inset, S - 2 * inset, S - 2 * inset);
+  const sheen = ctx.createLinearGradient(0, inset, 0, S / 2);
+  sheen.addColorStop(0, 'rgba(255,255,255,0.20)'); sheen.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = sheen; ctx.fillRect(0, 0, S, S / 2);
+  ctx.restore();
+  roundRect(ctx, inset + 2, inset + 2, S - 2 * inset - 4, S - 2 * inset - 4, r - 2);
+  ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 5; ctx.stroke();
+  roundRect(ctx, inset - 1, inset - 1, S - 2 * inset + 2, S - 2 * inset + 2, r + 1);
+  ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 2; ctx.stroke();
+  // Downsample in halving steps for a clean small icon.
+  let src = c, s = S;
+  while (s / 2 >= size) { const h = document.createElement('canvas'); h.width = h.height = s / 2;
+    const hc = h.getContext('2d'); hc.imageSmoothingQuality = 'high'; hc.drawImage(src, 0, 0, s / 2, s / 2); src = h; s /= 2; }
+  const out = document.createElement('canvas'); out.width = out.height = size;
+  const oc = out.getContext('2d'); oc.imageSmoothingQuality = 'high'; oc.drawImage(src, 0, 0, size, size);
+  return out.toDataURL('image/png');
+};
+</script></body></html>

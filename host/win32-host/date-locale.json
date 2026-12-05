@@ -1,0 +1,511 @@
+{
+ "source": "tools/ComctlRecorder (GetLocaleInfoEx, GetDateFormatEx on Microsoft Windows NT 10.0.26300.0)",
+ "locales": {
+  "en-US": {
+   "strings": {
+    "0x2a": "Monday",
+    "0x2b": "Tuesday",
+    "0x2c": "Wednesday",
+    "0x2d": "Thursday",
+    "0x2e": "Friday",
+    "0x2f": "Saturday",
+    "0x30": "Sunday",
+    "0x31": "Mon",
+    "0x32": "Tue",
+    "0x33": "Wed",
+    "0x34": "Thu",
+    "0x35": "Fri",
+    "0x36": "Sat",
+    "0x37": "Sun",
+    "0x60": "Mo",
+    "0x61": "Tu",
+    "0x62": "We",
+    "0x63": "Th",
+    "0x64": "Fr",
+    "0x65": "Sa",
+    "0x66": "Su",
+    "0x38": "January",
+    "0x39": "February",
+    "0x3a": "March",
+    "0x3b": "April",
+    "0x3c": "May",
+    "0x3d": "June",
+    "0x3e": "July",
+    "0x3f": "August",
+    "0x40": "September",
+    "0x41": "October",
+    "0x42": "November",
+    "0x43": "December",
+    "0x44": "Jan",
+    "0x45": "Feb",
+    "0x46": "Mar",
+    "0x47": "Apr",
+    "0x48": "May",
+    "0x49": "Jun",
+    "0x4a": "Jul",
+    "0x4b": "Aug",
+    "0x4c": "Sep",
+    "0x4d": "Oct",
+    "0x4e": "Nov",
+    "0x4f": "Dec",
+    "0x100c": "6",
+    "0x1d": "/",
+    "0x1f": "M/d/yyyy",
+    "0x20": "dddd, MMMM d, yyyy",
+    "0x1006": "MMMM yyyy",
+    "0x1003": "h:mm:ss tt",
+    "0x1e": ":",
+    "0x28": "AM",
+    "0x29": "PM",
+    "0x100d": "0"
+   },
+   "samples": [
+    {
+     "date": "2026-12-5",
+     "flags": 1,
+     "format": null,
+     "text": "12/5/2026"
+    },
+    {
+     "date": "2026-12-5",
+     "flags": 2,
+     "format": null,
+     "text": "Saturday, December 5, 2026"
+    },
+    {
+     "date": "2026-12-5",
+     "flags": 8,
+     "format": null,
+     "text": "December 2026"
+    },
+    {
+     "date": "2026-12-5",
+     "flags": 0,
+     "format": "dddd, MMMM d, yyyy",
+     "text": "Saturday, December 5, 2026"
+    },
+    {
+     "date": "2026-12-5",
+     "flags": 0,
+     "format": "MMMM yyyy",
+     "text": "December 2026"
+    },
+    {
+     "date": "2026-12-5",
+     "flags": 0,
+     "format": "ddd d MMM yy",
+     "text": "Sat 5 Dec 26"
+    },
+    {
+     "date": "2026-12-5",
+     "flags": 0,
+     "format": "M/d/yyyy",
+     "text": "12/5/2026"
+    },
+    {
+     "date": "2026-12-5",
+     "flags": 0,
+     "format": "dd/MM/yyyy",
+     "text": "05/12/2026"
+    },
+    {
+     "date": "2026-1-1",
+     "flags": 1,
+     "format": null,
+     "text": "1/1/2026"
+    },
+    {
+     "date": "2026-1-1",
+     "flags": 2,
+     "format": null,
+     "text": "Thursday, January 1, 2026"
+    },
+    {
+     "date": "2026-1-1",
+     "flags": 8,
+     "format": null,
+     "text": "January 2026"
+    },
+    {
+     "date": "2026-1-1",
+     "flags": 0,
+     "format": "dddd, MMMM d, yyyy",
+     "text": "Thursday, January 1, 2026"
+    },
+    {
+     "date": "2026-1-1",
+     "flags": 0,
+     "format": "MMMM yyyy",
+     "text": "January 2026"
+    },
+    {
+     "date": "2026-1-1",
+     "flags": 0,
+     "format": "ddd d MMM yy",
+     "text": "Thu 1 Jan 26"
+    },
+    {
+     "date": "2026-1-1",
+     "flags": 0,
+     "format": "M/d/yyyy",
+     "text": "1/1/2026"
+    },
+    {
+     "date": "2026-1-1",
+     "flags": 0,
+     "format": "dd/MM/yyyy",
+     "text": "01/01/2026"
+    },
+    {
+     "date": "2027-9-30",
+     "flags": 1,
+     "format": null,
+     "text": "9/30/2027"
+    },
+    {
+     "date": "2027-9-30",
+     "flags": 2,
+     "format": null,
+     "text": "Thursday, September 30, 2027"
+    },
+    {
+     "date": "2027-9-30",
+     "flags": 8,
+     "format": null,
+     "text": "September 2027"
+    },
+    {
+     "date": "2027-9-30",
+     "flags": 0,
+     "format": "dddd, MMMM d, yyyy",
+     "text": "Thursday, September 30, 2027"
+    },
+    {
+     "date": "2027-9-30",
+     "flags": 0,
+     "format": "MMMM yyyy",
+     "text": "September 2027"
+    },
+    {
+     "date": "2027-9-30",
+     "flags": 0,
+     "format": "ddd d MMM yy",
+     "text": "Thu 30 Sep 27"
+    },
+    {
+     "date": "2027-9-30",
+     "flags": 0,
+     "format": "M/d/yyyy",
+     "text": "9/30/2027"
+    },
+    {
+     "date": "2027-9-30",
+     "flags": 0,
+     "format": "dd/MM/yyyy",
+     "text": "30/09/2027"
+    },
+    {
+     "date": "2024-2-29",
+     "flags": 1,
+     "format": null,
+     "text": "2/29/2024"
+    },
+    {
+     "date": "2024-2-29",
+     "flags": 2,
+     "format": null,
+     "text": "Thursday, February 29, 2024"
+    },
+    {
+     "date": "2024-2-29",
+     "flags": 8,
+     "format": null,
+     "text": "February 2024"
+    },
+    {
+     "date": "2024-2-29",
+     "flags": 0,
+     "format": "dddd, MMMM d, yyyy",
+     "text": "Thursday, February 29, 2024"
+    },
+    {
+     "date": "2024-2-29",
+     "flags": 0,
+     "format": "MMMM yyyy",
+     "text": "February 2024"
+    },
+    {
+     "date": "2024-2-29",
+     "flags": 0,
+     "format": "ddd d MMM yy",
+     "text": "Thu 29 Feb 24"
+    },
+    {
+     "date": "2024-2-29",
+     "flags": 0,
+     "format": "M/d/yyyy",
+     "text": "2/29/2024"
+    },
+    {
+     "date": "2024-2-29",
+     "flags": 0,
+     "format": "dd/MM/yyyy",
+     "text": "29/02/2024"
+    }
+   ]
+  },
+  "en-AU": {
+   "strings": {
+    "0x2a": "Monday",
+    "0x2b": "Tuesday",
+    "0x2c": "Wednesday",
+    "0x2d": "Thursday",
+    "0x2e": "Friday",
+    "0x2f": "Saturday",
+    "0x30": "Sunday",
+    "0x31": "Mon",
+    "0x32": "Tue",
+    "0x33": "Wed",
+    "0x34": "Thu",
+    "0x35": "Fri",
+    "0x36": "Sat",
+    "0x37": "Sun",
+    "0x60": "Mo",
+    "0x61": "Tu",
+    "0x62": "We",
+    "0x63": "Th",
+    "0x64": "Fr",
+    "0x65": "Sa",
+    "0x66": "Su",
+    "0x38": "January",
+    "0x39": "February",
+    "0x3a": "March",
+    "0x3b": "April",
+    "0x3c": "May",
+    "0x3d": "June",
+    "0x3e": "July",
+    "0x3f": "August",
+    "0x40": "September",
+    "0x41": "October",
+    "0x42": "November",
+    "0x43": "December",
+    "0x44": "Jan",
+    "0x45": "Feb",
+    "0x46": "Mar",
+    "0x47": "Apr",
+    "0x48": "May",
+    "0x49": "Jun",
+    "0x4a": "Jul",
+    "0x4b": "Aug",
+    "0x4c": "Sep",
+    "0x4d": "Oct",
+    "0x4e": "Nov",
+    "0x4f": "Dec",
+    "0x100c": "0",
+    "0x1d": "/",
+    "0x1f": "d/MM/yyyy",
+    "0x20": "dddd, d MMMM yyyy",
+    "0x1006": "MMMM yyyy",
+    "0x1003": "h:mm:ss tt",
+    "0x1e": ":",
+    "0x28": "AM",
+    "0x29": "PM",
+    "0x100d": "0"
+   },
+   "samples": [
+    {
+     "date": "2026-12-5",
+     "flags": 1,
+     "format": null,
+     "text": "5/12/2026"
+    },
+    {
+     "date": "2026-12-5",
+     "flags": 2,
+     "format": null,
+     "text": "Saturday, 5 December 2026"
+    },
+    {
+     "date": "2026-12-5",
+     "flags": 8,
+     "format": null,
+     "text": "December 2026"
+    },
+    {
+     "date": "2026-12-5",
+     "flags": 0,
+     "format": "dddd, MMMM d, yyyy",
+     "text": "Saturday, December 5, 2026"
+    },
+    {
+     "date": "2026-12-5",
+     "flags": 0,
+     "format": "MMMM yyyy",
+     "text": "December 2026"
+    },
+    {
+     "date": "2026-12-5",
+     "flags": 0,
+     "format": "ddd d MMM yy",
+     "text": "Sat 5 Dec 26"
+    },
+    {
+     "date": "2026-12-5",
+     "flags": 0,
+     "format": "M/d/yyyy",
+     "text": "12/5/2026"
+    },
+    {
+     "date": "2026-12-5",
+     "flags": 0,
+     "format": "dd/MM/yyyy",
+     "text": "05/12/2026"
+    },
+    {
+     "date": "2026-1-1",
+     "flags": 1,
+     "format": null,
+     "text": "1/01/2026"
+    },
+    {
+     "date": "2026-1-1",
+     "flags": 2,
+     "format": null,
+     "text": "Thursday, 1 January 2026"
+    },
+    {
+     "date": "2026-1-1",
+     "flags": 8,
+     "format": null,
+     "text": "January 2026"
+    },
+    {
+     "date": "2026-1-1",
+     "flags": 0,
+     "format": "dddd, MMMM d, yyyy",
+     "text": "Thursday, January 1, 2026"
+    },
+    {
+     "date": "2026-1-1",
+     "flags": 0,
+     "format": "MMMM yyyy",
+     "text": "January 2026"
+    },
+    {
+     "date": "2026-1-1",
+     "flags": 0,
+     "format": "ddd d MMM yy",
+     "text": "Thu 1 Jan 26"
+    },
+    {
+     "date": "2026-1-1",
+     "flags": 0,
+     "format": "M/d/yyyy",
+     "text": "1/1/2026"
+    },
+    {
+     "date": "2026-1-1",
+     "flags": 0,
+     "format": "dd/MM/yyyy",
+     "text": "01/01/2026"
+    },
+    {
+     "date": "2027-9-30",
+     "flags": 1,
+     "format": null,
+     "text": "30/09/2027"
+    },
+    {
+     "date": "2027-9-30",
+     "flags": 2,
+     "format": null,
+     "text": "Thursday, 30 September 2027"
+    },
+    {
+     "date": "2027-9-30",
+     "flags": 8,
+     "format": null,
+     "text": "September 2027"
+    },
+    {
+     "date": "2027-9-30",
+     "flags": 0,
+     "format": "dddd, MMMM d, yyyy",
+     "text": "Thursday, September 30, 2027"
+    },
+    {
+     "date": "2027-9-30",
+     "flags": 0,
+     "format": "MMMM yyyy",
+     "text": "September 2027"
+    },
+    {
+     "date": "2027-9-30",
+     "flags": 0,
+     "format": "ddd d MMM yy",
+     "text": "Thu 30 Sep 27"
+    },
+    {
+     "date": "2027-9-30",
+     "flags": 0,
+     "format": "M/d/yyyy",
+     "text": "9/30/2027"
+    },
+    {
+     "date": "2027-9-30",
+     "flags": 0,
+     "format": "dd/MM/yyyy",
+     "text": "30/09/2027"
+    },
+    {
+     "date": "2024-2-29",
+     "flags": 1,
+     "format": null,
+     "text": "29/02/2024"
+    },
+    {
+     "date": "2024-2-29",
+     "flags": 2,
+     "format": null,
+     "text": "Thursday, 29 February 2024"
+    },
+    {
+     "date": "2024-2-29",
+     "flags": 8,
+     "format": null,
+     "text": "February 2024"
+    },
+    {
+     "date": "2024-2-29",
+     "flags": 0,
+     "format": "dddd, MMMM d, yyyy",
+     "text": "Thursday, February 29, 2024"
+    },
+    {
+     "date": "2024-2-29",
+     "flags": 0,
+     "format": "MMMM yyyy",
+     "text": "February 2024"
+    },
+    {
+     "date": "2024-2-29",
+     "flags": 0,
+     "format": "ddd d MMM yy",
+     "text": "Thu 29 Feb 24"
+    },
+    {
+     "date": "2024-2-29",
+     "flags": 0,
+     "format": "M/d/yyyy",
+     "text": "2/29/2024"
+    },
+    {
+     "date": "2024-2-29",
+     "flags": 0,
+     "format": "dd/MM/yyyy",
+     "text": "29/02/2024"
+    }
+   ]
+  }
+ }
+}

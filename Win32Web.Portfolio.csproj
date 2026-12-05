@@ -1,0 +1,67 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Win32Web Portfolio: an ordinary .NET WinForms + OpenTK GLControl application, run in the browser by
+       Win32Web (the CoreCLR browser runtime from SamG-Coder/runtime, Win32 as JavaScript hosts, OpenGL 3.3 as
+       WebGL2). Build it from inside a Win32Web runtime checkout: clone this repository into
+       src/mono/sample/wasm/Win32Web.Portfolio (see README.md). -->
+  <Import Project="..\DefaultBrowserSample.targets" />
+  <PropertyGroup>
+    <AssemblyName>Portfolio</AssemblyName>
+    <RootNamespace>Portfolio</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>disable</Nullable>
+    <PublishTrimmed>false</PublishTrimmed>
+    <NoWarn>$(NoWarn);CA1416;MSB3277;CS8981</NoWarn>
+    <WinDesktop>$(RepoRoot).dotnet\shared\Microsoft.WindowsDesktop.App\12.0.0-alpha.1.26557.102\</WinDesktop>
+    <HostDir>$(MSBuildThisFileDirectory)host\</HostDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="host\**;tools\**;site\**" />
+    <Content Remove="host\**;site\**" />
+    <None Remove="host\**;site\**" />
+    <EmbeddedResource Include="assets\icons\*.png" LogicalName="icons.%(Filename).png" />
+    <!-- The page and its Win32 hosts (host/, a copy of the Win32Web host: tools/sync-host.ps1). -->
+    <Content Include="$(HostDir)wwwroot\**" Link="wwwroot\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="$(HostDir)win32-host\**" Link="wwwroot\win32-host\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="assets\icons\*.svg" Link="wwwroot\icons\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Reference Include="System.Windows.Forms" HintPath="$(WinDesktop)System.Windows.Forms.dll" />
+    <Reference Include="System.Windows.Forms.Primitives" HintPath="$(WinDesktop)System.Windows.Forms.Primitives.dll" />
+    <Reference Include="System.Drawing.Common" HintPath="$(WinDesktop)System.Drawing.Common.dll" />
+    <Reference Include="System.Private.Windows.Core" HintPath="$(WinDesktop)System.Private.Windows.Core.dll" />
+    <Reference Include="System.Private.Windows.GdiPlus" HintPath="$(WinDesktop)System.Private.Windows.GdiPlus.dll" />
+    <Reference Include="Microsoft.Win32.SystemEvents" HintPath="$(RepoRoot)artifacts/bin/Microsoft.Win32.SystemEvents/Release/net12.0-windows/Microsoft.Win32.SystemEvents.dll" />
+    <Reference Include="Accessibility" HintPath="$(WinDesktop)Accessibility.dll" />
+    <Reference Include="System.Resources.Extensions" HintPath="$(WinDesktop)System.Resources.Extensions.dll" />
+    <Reference Include="WindowsBase" HintPath="$(WinDesktop)WindowsBase.dll" />
+  </ItemGroup>
+  <!-- OpenTK 4 (MIT): GLControl and the OpenGL bindings, referenced as assemblies (glfw3.dll is the host's glfw-host.mjs). -->
+  <PropertyGroup>
+    <RestoreAdditionalProjectSources>https://api.nuget.org/v3/index.json</RestoreAdditionalProjectSources>
+    <OpenTKVersion>4.9.4</OpenTKVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageDownload Include="OpenTK.GLControl" Version="[4.0.2]" />
+    <PackageDownload Include="OpenTK.Graphics;OpenTK.Core;OpenTK.Mathematics;OpenTK.Windowing.Common;OpenTK.Windowing.Desktop;OpenTK.Windowing.GraphicsLibraryFramework" Version="[$(OpenTKVersion)]" />
+    <Reference Include="OpenTK.GLControl" HintPath="$(NuGetPackageRoot)opentk.glcontrol/4.0.2/lib/netcoreapp3.1/OpenTK.GLControl.dll" />
+    <Reference Include="OpenTK.Graphics" HintPath="$(NuGetPackageRoot)opentk.graphics/$(OpenTKVersion)/lib/netstandard2.1/OpenTK.Graphics.dll" />
+    <Reference Include="OpenTK.Core" HintPath="$(NuGetPackageRoot)opentk.core/$(OpenTKVersion)/lib/netstandard2.1/OpenTK.Core.dll" />
+    <Reference Include="OpenTK.Mathematics" HintPath="$(NuGetPackageRoot)opentk.mathematics/$(OpenTKVersion)/lib/netstandard2.1/OpenTK.Mathematics.dll" />
+    <Reference Include="OpenTK.Windowing.Common" HintPath="$(NuGetPackageRoot)opentk.windowing.common/$(OpenTKVersion)/lib/netstandard2.1/OpenTK.Windowing.Common.dll" />
+    <Reference Include="OpenTK.Windowing.Desktop" HintPath="$(NuGetPackageRoot)opentk.windowing.desktop/$(OpenTKVersion)/lib/netcoreapp3.1/OpenTK.Windowing.Desktop.dll" />
+    <Reference Include="OpenTK.Windowing.GraphicsLibraryFramework" HintPath="$(NuGetPackageRoot)opentk.windowing.graphicslibraryframework/$(OpenTKVersion)/lib/netcoreapp3.1/OpenTK.Windowing.GraphicsLibraryFramework.dll" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Win32Web's Windows personality: RuntimeInformation.IsOSPlatform(Windows) is true (GLControl requires it). -->
+    <RuntimeHostConfigurationOption Include="Win32Web.WindowsPersonality" Value="true" />
+  </ItemGroup>
+  <PropertyGroup>
+    <WasmBuildNative>true</WasmBuildNative>
+    <WasmEnableJSPI>true</WasmEnableJSPI>
+  </PropertyGroup>
+  <ItemGroup>
+    <NativeFileReference Include="$(HostDir)native\win32\*.c" ScanForPInvokes="false" />
+    <DirectPInvokeList Include="$(HostDir)native\win32\win32.pinvokes.txt" />
+    <NativeFileReference Include="$(HostDir)native\win32-direct-calls.c" ScanForPInvokes="false" />
+    <NativeFileReference Include="$(HostDir)native\win32-graphics.c" ScanForPInvokes="false" />
+    <NativeFileReference Include="$(HostDir)native\win32runtime.c" ScanForPInvokes="false" />
+  </ItemGroup>
+</Project>
